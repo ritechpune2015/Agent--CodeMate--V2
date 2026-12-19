@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CodeMate.Api/CodeMate.Api.csproj" />
+  <Project Path="CodeMate.AppHost/CodeMate.AppHost.csproj" />
+  <Project Path="CodeMate.ServiceDefaults/CodeMate.ServiceDefaults.csproj" />
+</Solution>
