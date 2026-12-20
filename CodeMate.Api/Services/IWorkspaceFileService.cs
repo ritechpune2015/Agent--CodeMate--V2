@@ -4,6 +4,11 @@
     {
         Task<string> ReadCSharpFileAsync(string relativeFilePath,
             CancellationToken cancellationToken = default);
-        
+
+        string GetSafeCSharpFilePath(string relativeFilePath);
+        bool FileExists(string relativeFilePath);
+
+        string GetSafeProjectFilePath(string relativeProjectFilePath);
+
     }
 }

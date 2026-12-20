@@ -11,9 +11,7 @@ namespace CodeMate.Api.Agents
 
         private readonly ILogger<CodingAgent> _logger;
 
-        public CodingAgent(
-            IAIService aiService,
-            ILogger<CodingAgent> logger)
+        public CodingAgent(IAIService aiService, ILogger<CodingAgent> logger)
         {
             _aiService = aiService;
             _logger = logger;
@@ -36,41 +34,68 @@ namespace CodeMate.Api.Agents
 
         {request.Language}
 
-        WORKSPACE FILE PATH:
+        SOURCE FILE PATH:
 
         {request.FilePath ?? "Not provided"}
+
+        TARGET FILE PATH:
+
+        {request.TargetFilePath ?? "Not provided"}
+
+        CONTEXT FILE PATH:
+
+        {request.ContextFilePath ?? "Not provided"}
 
         SUPPLIED SOURCE CODE:
 
         {request.SourceCode ?? "Not provided"}
 
-        INSTRUCTIONS:
+        TOOL SELECTION RULES:
 
-        1. Understand the developer's requirement.
+        CODE ANALYSIS:
 
-        2. If a workspace file path is provided,
-           use the appropriate registered tool.
+        - Call AnalyzeFile.
+        - Pass FilePath as the source file.
+        - Explain actual Roslyn findings.
 
-        3. For analysis requests, call AnalyzeFile.
+        CODE FIX:
 
-        4. For code-fix requests:
-           - Call AnalyzeFile first.
-           - Call GenerateFix.
-           - Provide the relative file path.
-           - Provide the requested correction.
-           - Examine the validation status.
-           - Return the proposed code and diff.
+        - Call AnalyzeFile first.
+        - Call GenerateFix.
+        - Pass FilePath and the developer's requested fix.
+        - Return the proposed corrected source.
 
-        5. Never claim that the original file
-           was modified.
+        CODE GENERATION:
 
-        6. Never claim that code was compiled
-           or executed.
+        - Call GenerateCode.
+        - Pass TargetFilePath as the output file.
+        - Pass ContextFilePath when available.
+        - Pass the developer's generation requirement.
+        - Return the complete proposed C# source.
 
-        7. Do not invent tool results.
+        UNIT TEST GENERATION:
 
-        Return the final response using the
-        JSON format defined in your system instructions.
+        - Call GenerateUnitTests.
+        - Pass FilePath as the source C# file.
+        - Pass TargetFilePath as the proposed test file.
+        - Pass Task as the test requirements.
+        - Examine the generated test methods.
+        - Examine syntax validation results.
+        - Return complete generated xUnit source code.
+
+        IMPORTANT:
+
+        - Ask for a missing source or target path when required.
+        - Do not invent file paths.
+        - Never automatically create or overwrite files.
+        - Never execute submitted source code.
+        - Never claim tests passed unless executed.
+        - Never claim project compilation succeeded
+          unless a build was actually performed.
+        - Syntax validation is not project compilation.
+
+        Return the final response using the JSON structure
+        defined in your system instructions.
         """;
 
             string aiResponse =
@@ -104,7 +129,7 @@ namespace CodeMate.Api.Agents
             {
                 _logger.LogWarning(
                     ex,
-                    "Could not parse CodeMate JSON response.");
+                    "Could not parse CodeMate response.");
 
                 return new CodingResponse
                 {
@@ -149,5 +174,6 @@ namespace CodeMate.Api.Agents
 
             return match.Value;
         }
+
     }
 }
